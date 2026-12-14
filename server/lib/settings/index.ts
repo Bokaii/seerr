@@ -207,6 +207,7 @@ interface FullPublicSettings extends PublicSettings {
   mediaServerLogin: boolean;
   movie4kEnabled: boolean;
   series4kEnabled: boolean;
+  bookEnabled: boolean;
   bookAudioEnabled: boolean;
   discoverRegion: string;
   streamingRegion: string;
@@ -751,6 +752,9 @@ class Settings {
       ),
       series4kEnabled: this.data.sonarr.some(
         (sonarr) => sonarr.is4k && sonarr.isDefault
+      ),
+      bookEnabled: this.data.readarr.some(
+        (readarr) => !readarr.is4k && readarr.isDefault
       ),
       bookAudioEnabled: this.data.readarr.some(
         (readarr) => readarr.is4k && readarr.isDefault

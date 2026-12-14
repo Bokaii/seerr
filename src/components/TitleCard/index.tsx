@@ -8,6 +8,7 @@ import RequestModal from '@app/components/RequestModal';
 import ErrorCard from '@app/components/TitleCard/ErrorCard';
 import Placeholder from '@app/components/TitleCard/Placeholder';
 import { useIsTouch } from '@app/hooks/useIsTouch';
+import useSettings from '@app/hooks/useSettings';
 import useToasts from '@app/hooks/useToasts';
 import { Permission, UserType, useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/i18n/globalMessages';
@@ -39,6 +40,7 @@ interface TitleCardProps {
   userScore?: number;
   mediaType: MediaType;
   status?: MediaStatus;
+  status4k?: MediaStatus;
   canExpand?: boolean;
   inProgress?: boolean;
   position?: number;
@@ -63,6 +65,7 @@ const TitleCard = ({
   year,
   title,
   status,
+  status4k,
   mediaType,
   isAddedToWatchlist = false,
   inProgress = false,
@@ -73,8 +76,19 @@ const TitleCard = ({
   const isTouch = useIsTouch();
   const intl = useIntl();
   const { user, hasPermission } = useUser();
+  const settings = useSettings();
+  // Books go to the audiobook server when there is no standard book server
+  // or the user may not request standard books
+  const isAudioBook =
+    mediaType === 'book' &&
+    settings.currentSettings.bookAudioEnabled &&
+    (!settings.currentSettings.bookEnabled ||
+      !hasPermission([Permission.REQUEST, Permission.REQUEST_BOOK], {
+        type: 'or',
+      }));
+  const cardStatus = isAudioBook ? status4k : status;
   const [isUpdating, setIsUpdating] = useState(false);
-  const [currentStatus, setCurrentStatus] = useState(status);
+  const [currentStatus, setCurrentStatus] = useState(cardStatus);
   const [showDetail, setShowDetail] = useState(false);
   const [showRequestModal, setShowRequestModal] = useState(false);
   const { addToast } = useToasts();
@@ -89,8 +103,8 @@ const TitleCard = ({
   }
 
   useEffect(() => {
-    setCurrentStatus(status);
-  }, [status]);
+    setCurrentStatus(cardStatus);
+  }, [cardStatus]);
 
   const requestComplete = useCallback((newStatus: MediaStatus) => {
     setCurrentStatus(newStatus);
@@ -303,14 +317,16 @@ const TitleCard = ({
   const closeModal = useCallback(() => setShowRequestModal(false), []);
 
   const showRequestButton = hasPermission(
-    [
-      Permission.REQUEST,
-      mediaType === 'movie' ||
-      mediaType === 'collection' ||
-      mediaType === 'book'
-        ? Permission.REQUEST_MOVIE
-        : Permission.REQUEST_TV,
-    ],
+    isAudioBook
+      ? [Permission.REQUEST_4K, Permission.REQUEST_AUDIO_BOOK]
+      : [
+          Permission.REQUEST,
+          mediaType === 'movie' || mediaType === 'collection'
+            ? Permission.REQUEST_MOVIE
+            : mediaType === 'book'
+              ? Permission.REQUEST_BOOK
+              : Permission.REQUEST_TV,
+        ],
     { type: 'or' }
   );
 
@@ -327,6 +343,7 @@ const TitleCard = ({
       <RequestModal
         tmdbId={id}
         show={showRequestModal}
+        is4k={isAudioBook}
         type={
           mediaType === 'movie'
             ? 'movie'

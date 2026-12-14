@@ -321,6 +321,7 @@ const SeriesDetails = ({ series }: SeriesDetailsProps) => {
                 position={book.position}
                 mediaType={'book'}
                 status={book.mediaInfo?.status}
+                status4k={book.mediaInfo?.status4k}
                 canExpand
               />
             </li>

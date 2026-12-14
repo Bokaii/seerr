@@ -36,6 +36,7 @@ export interface PublicSettingsResponse {
   mediaServerLogin: boolean;
   movie4kEnabled: boolean;
   series4kEnabled: boolean;
+  bookEnabled: boolean;
   bookAudioEnabled: boolean;
   discoverRegion: string;
   streamingRegion: string;

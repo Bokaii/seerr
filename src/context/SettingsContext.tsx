@@ -19,6 +19,7 @@ const defaultSettings = {
   mediaServerLogin: true,
   movie4kEnabled: false,
   series4kEnabled: false,
+  bookEnabled: false,
   bookAudioEnabled: false,
   discoverRegion: '',
   streamingRegion: '',
