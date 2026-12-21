@@ -12,6 +12,7 @@ import useSettings from '@app/hooks/useSettings';
 import useToasts from '@app/hooks/useToasts';
 import { Permission, UserType, useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/i18n/globalMessages';
+import { bookCardUsesAudiobook } from '@app/utils/bookRequestHelper';
 import defineMessages from '@app/utils/defineMessages';
 import { withProperties } from '@app/utils/typeHelpers';
 import { Transition } from '@headlessui/react';
@@ -77,15 +78,22 @@ const TitleCard = ({
   const intl = useIntl();
   const { user, hasPermission } = useUser();
   const settings = useSettings();
-  // Books go to the audiobook server when there is no standard book server
-  // or the user may not request standard books
+  // Book cards request and show the audiobook (the primary format) whenever
+  // the user may request audiobooks; e-books are requested from the book page
   const isAudioBook =
     mediaType === 'book' &&
-    settings.currentSettings.bookAudioEnabled &&
-    (!settings.currentSettings.bookEnabled ||
-      !hasPermission([Permission.REQUEST, Permission.REQUEST_BOOK], {
-        type: 'or',
-      }));
+    bookCardUsesAudiobook({
+      bookEnabled: settings.currentSettings.bookEnabled,
+      bookAudioEnabled: settings.currentSettings.bookAudioEnabled,
+      canRequestBook: hasPermission(
+        [Permission.REQUEST, Permission.REQUEST_BOOK],
+        { type: 'or' }
+      ),
+      canRequestAudiobook: hasPermission(
+        [Permission.REQUEST_4K, Permission.REQUEST_AUDIO_BOOK],
+        { type: 'or' }
+      ),
+    });
   const cardStatus = isAudioBook ? status4k : status;
   const [isUpdating, setIsUpdating] = useState(false);
   const [currentStatus, setCurrentStatus] = useState(cardStatus);
