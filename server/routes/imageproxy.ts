@@ -2,15 +2,6 @@ import ImageProxy from '@server/lib/imageproxy';
 import { getSettings } from '@server/lib/settings';
 import logger from '@server/logger';
 import { Router } from 'express';
-import sharp from 'sharp';
-
-const hardcoverTransform = async (buffer: Buffer) => ({
-  buffer: await sharp(buffer)
-    .resize(600, 900, { fit: 'cover' })
-    .webp({ quality: 80 })
-    .toBuffer(),
-  extension: 'webp',
-});
 
 const router = Router();
 
@@ -63,7 +54,6 @@ function initHardcoverImageProxy() {
           maxRequests: 20,
           maxRPS: 50,
         },
-        transform: hardcoverTransform,
         maxCacheSize: MAX_CACHE_SIZE,
       }
     );
